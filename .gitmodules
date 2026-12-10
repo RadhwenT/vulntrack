@@ -1,0 +1,3 @@
+[submodule "ConfigService/src/main/resources/MyConfig"]
+	path = ConfigService/src/main/resources/MyConfig
+	url = https://github.com/RadhwenT/vulntrack-config.git

@@ -1,0 +1,39 @@
+// =====================================================================
+// Execute AUTOMATIQUEMENT par l'image MongoDB (mongosh) au PREMIER demarrage
+// du conteneur (dossier /docker-entrypoint-initdb.d), quand le volume est vide.
+// Les dates sont calculees par rapport au jour du demarrage : il y a donc
+// toujours des failles "en retard" le jour de la demo.
+// =====================================================================
+db = db.getSiblingDB("vulndb");
+
+// jour(n) = il y a n jours, a minuit UTC
+// => meme format que celui ecrit par Spring pour un LocalDate (les conteneurs Java sont en UTC)
+function jour(n) {
+  const d = new Date();
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - n));
+}
+
+db.vulnerabilites.insertMany([
+  { cveId: "CVE-2021-44228", titre: "Log4Shell - exécution de code via Log4j", scoreCvss: 10.0, gravite: "CRITIQUE", statut: "CORRIGEE", dateDetection: jour(40), dateLimiteCorrection: jour(37), dateCorrection: jour(38), actifId: NumberLong(1), references: ["https://nvd.nist.gov/vuln/detail/CVE-2021-44228"], _class: "com.vulntrack.vulnerabilite.model.Vulnerabilite" },
+  { cveId: "CVE-2022-22965", titre: "Spring4Shell - RCE dans Spring Framework", scoreCvss: 9.8, gravite: "CRITIQUE", statut: "OUVERTE", dateDetection: jour(10), dateLimiteCorrection: jour(7), actifId: NumberLong(1), references: ["https://nvd.nist.gov/vuln/detail/CVE-2022-22965"], _class: "com.vulntrack.vulnerabilite.model.Vulnerabilite" },
+  { cveId: "CVE-2023-44487", titre: "HTTP/2 Rapid Reset - déni de service", scoreCvss: 7.5, gravite: "ELEVEE", statut: "EN_COURS", dateDetection: jour(5), dateLimiteCorrection: jour(-10), actifId: NumberLong(1), references: ["https://nvd.nist.gov/vuln/detail/CVE-2023-44487"], _class: "com.vulntrack.vulnerabilite.model.Vulnerabilite" },
+  { cveId: "CVE-2014-0160", titre: "Heartbleed - fuite mémoire OpenSSL", scoreCvss: 7.5, gravite: "ELEVEE", statut: "CORRIGEE", dateDetection: jour(60), dateLimiteCorrection: jour(45), dateCorrection: jour(58), actifId: NumberLong(2), references: ["https://nvd.nist.gov/vuln/detail/CVE-2014-0160"], _class: "com.vulntrack.vulnerabilite.model.Vulnerabilite" },
+  { cveId: "CVE-2022-0778", titre: "OpenSSL - boucle infinie (certificat piégé)", scoreCvss: 7.5, gravite: "ELEVEE", statut: "OUVERTE", dateDetection: jour(25), dateLimiteCorrection: jour(10), actifId: NumberLong(2), references: ["https://nvd.nist.gov/vuln/detail/CVE-2022-0778"], _class: "com.vulntrack.vulnerabilite.model.Vulnerabilite" },
+  { cveId: "CVE-2022-42889", titre: "Text4Shell - RCE dans Apache Commons Text", scoreCvss: 9.8, gravite: "CRITIQUE", statut: "OUVERTE", dateDetection: jour(2), dateLimiteCorrection: jour(-1), actifId: NumberLong(3), references: ["https://nvd.nist.gov/vuln/detail/CVE-2022-42889"], _class: "com.vulntrack.vulnerabilite.model.Vulnerabilite" },
+  { cveId: "CVE-2021-41773", titre: "Apache HTTP Server - traversée de répertoires", scoreCvss: 7.5, gravite: "ELEVEE", statut: "EN_COURS", dateDetection: jour(12), dateLimiteCorrection: jour(-3), actifId: NumberLong(3), references: ["https://nvd.nist.gov/vuln/detail/CVE-2021-41773"], _class: "com.vulntrack.vulnerabilite.model.Vulnerabilite" },
+  { cveId: "CVE-2022-22963", titre: "Spring Cloud Function - RCE via SpEL", scoreCvss: 9.8, gravite: "CRITIQUE", statut: "OUVERTE", dateDetection: jour(3), dateLimiteCorrection: jour(-4), actifId: NumberLong(4), references: ["https://nvd.nist.gov/vuln/detail/CVE-2022-22963"], _class: "com.vulntrack.vulnerabilite.model.Vulnerabilite" },
+  { cveId: "CVE-2023-48795", titre: "Terrapin - attaque sur le protocole SSH", scoreCvss: 5.9, gravite: "MOYENNE", statut: "EN_COURS", dateDetection: jour(30), dateLimiteCorrection: jour(-60), actifId: NumberLong(4), references: ["https://nvd.nist.gov/vuln/detail/CVE-2023-48795"], _class: "com.vulntrack.vulnerabilite.model.Vulnerabilite" },
+  { cveId: "CVE-2023-20198", titre: "Cisco IOS XE - élévation de privilèges web UI", scoreCvss: 10.0, gravite: "CRITIQUE", statut: "OUVERTE", dateDetection: jour(6), dateLimiteCorrection: jour(3), actifId: NumberLong(5), references: ["https://nvd.nist.gov/vuln/detail/CVE-2023-20198"], _class: "com.vulntrack.vulnerabilite.model.Vulnerabilite" },
+  { cveId: "CVE-2016-2183", titre: "Sweet32 - collision sur chiffrement 64 bits", scoreCvss: 7.5, gravite: "ELEVEE", statut: "CORRIGEE", dateDetection: jour(90), dateLimiteCorrection: jour(75), dateCorrection: jour(88), actifId: NumberLong(5), references: ["https://nvd.nist.gov/vuln/detail/CVE-2016-2183"], _class: "com.vulntrack.vulnerabilite.model.Vulnerabilite" },
+  { cveId: "CVE-2023-48795", titre: "Terrapin - attaque sur le protocole SSH", scoreCvss: 5.9, gravite: "MOYENNE", statut: "OUVERTE", dateDetection: jour(15), dateLimiteCorrection: jour(-30), actifId: NumberLong(6), references: ["https://nvd.nist.gov/vuln/detail/CVE-2023-48795"], _class: "com.vulntrack.vulnerabilite.model.Vulnerabilite" },
+  { cveId: "CVE-2017-0144", titre: "EternalBlue - RCE dans SMBv1 (WannaCry)", scoreCvss: 8.1, gravite: "ELEVEE", statut: "OUVERTE", dateDetection: jour(20), dateLimiteCorrection: jour(5), actifId: NumberLong(7), references: ["https://nvd.nist.gov/vuln/detail/CVE-2017-0144"], _class: "com.vulntrack.vulnerabilite.model.Vulnerabilite" },
+  { cveId: "CVE-2021-34527", titre: "PrintNightmare - spouleur d'impression Windows", scoreCvss: 8.8, gravite: "ELEVEE", statut: "EN_COURS", dateDetection: jour(8), dateLimiteCorrection: jour(-7), actifId: NumberLong(7), references: ["https://nvd.nist.gov/vuln/detail/CVE-2021-34527"], _class: "com.vulntrack.vulnerabilite.model.Vulnerabilite" },
+  { cveId: "CVE-2019-0708", titre: "BlueKeep - RCE via le Bureau à distance (RDP)", scoreCvss: 9.8, gravite: "CRITIQUE", statut: "CORRIGEE", dateDetection: jour(120), dateLimiteCorrection: jour(117), dateCorrection: jour(118), actifId: NumberLong(7), references: ["https://nvd.nist.gov/vuln/detail/CVE-2019-0708"], _class: "com.vulntrack.vulnerabilite.model.Vulnerabilite" },
+  { cveId: "CVE-2023-4863", titre: "libwebp - dépassement de tas (navigateurs)", scoreCvss: 8.8, gravite: "ELEVEE", statut: "OUVERTE", dateDetection: jour(4), dateLimiteCorrection: jour(-26), actifId: NumberLong(8), references: ["https://nvd.nist.gov/vuln/detail/CVE-2023-4863"], _class: "com.vulntrack.vulnerabilite.model.Vulnerabilite" },
+  { cveId: "CVE-2021-3156", titre: "Baron Samedit - élévation de privilèges sudo", scoreCvss: 7.8, gravite: "ELEVEE", statut: "OUVERTE", dateDetection: jour(45), dateLimiteCorrection: jour(15), actifId: NumberLong(9), references: ["https://nvd.nist.gov/vuln/detail/CVE-2021-3156"], _class: "com.vulntrack.vulnerabilite.model.Vulnerabilite" },
+  { cveId: "CVE-2024-3094", titre: "Porte dérobée dans xz-utils", scoreCvss: 10.0, gravite: "CRITIQUE", statut: "OUVERTE", dateDetection: jour(1), dateLimiteCorrection: jour(-6), actifId: NumberLong(9), references: ["https://nvd.nist.gov/vuln/detail/CVE-2024-3094"], _class: "com.vulntrack.vulnerabilite.model.Vulnerabilite" },
+  { cveId: "CVE-2023-38545", titre: "curl - dépassement de tas (proxy SOCKS5)", scoreCvss: 9.8, gravite: "CRITIQUE", statut: "EN_COURS", dateDetection: jour(9), dateLimiteCorrection: jour(2), actifId: NumberLong(10), references: ["https://nvd.nist.gov/vuln/detail/CVE-2023-38545"], _class: "com.vulntrack.vulnerabilite.model.Vulnerabilite" },
+  { cveId: "CVE-2023-28322", titre: "curl - confusion de requêtes POST/PUT", scoreCvss: 3.7, gravite: "FAIBLE", statut: "OUVERTE", dateDetection: jour(15), dateLimiteCorrection: jour(-165), actifId: NumberLong(10), references: ["https://nvd.nist.gov/vuln/detail/CVE-2023-28322"], _class: "com.vulntrack.vulnerabilite.model.Vulnerabilite" }
+]);
+
+print("vulndb.vulnerabilites : " + db.vulnerabilites.countDocuments() + " documents inseres");

@@ -1,0 +1,114 @@
+# =====================================================================
+#  VulnTrack - deploiement Docker (meme demarche que le TP5, regroupee)
+#
+#  Le TP5 lance chaque conteneur a la main :
+#     docker network create <reseau>
+#     docker container run --name <nom> --network <reseau> -p <port>:<port> -d <image>
+#  Ce fichier fait exactement la meme chose pour les 8 conteneurs, en une seule commande.
+#
+#  Lancer  : docker compose up -d --build
+#  Etat    : docker compose ps
+#  Logs    : docker logs -f actifservice
+#  Arreter : docker compose down
+# =====================================================================
+
+services:
+
+  # ------------------------- Bases de donnees -------------------------
+
+  # Equivalent TP5 : docker container run --name mysqldb --network vulntrack-net
+  #                  -e MYSQL_ROOT_PASSWORD=root -e MYSQL_DATABASE=actifdb -d mysql:8
+  mysqldb:
+    image: mysql:8
+    container_name: mysqldb
+    environment:
+      MYSQL_ROOT_PASSWORD: root          # meme mot de passe que dans ActifService.properties
+      MYSQL_DATABASE: actifdb            # base creee au demarrage
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./docker/mysql-init:/docker-entrypoint-initdb.d   # donnees de demo, inserees au 1er demarrage
+    networks:
+      - vulntrack-net
+
+  mongodb:
+    image: mongo
+    container_name: mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - ./docker/mongo-init:/docker-entrypoint-initdb.d   # donnees de demo, inserees au 1er demarrage
+    networks:
+      - vulntrack-net
+
+  # Interface web MySQL : http://localhost:8090 (serveur : mysqldb)
+  adminer:
+    image: adminer
+    container_name: adminer
+    ports:
+      - "8090:8080"
+    networks:
+      - vulntrack-net
+
+  # ------------------- Micro-services de configuration -------------------
+
+  configservice:
+    build: ./ConfigService               # = docker image build (Dockerfile du projet)
+    container_name: configservice
+    ports:
+      - "8888:8888"
+    volumes:
+      # Le Config Server lit ./src/main/resources/MyConfig (chemin relatif au dossier
+      # du .jar, c'est-a-dire / dans le conteneur) : on y monte le depot Git MyConfig.
+      - ./ConfigService/src/main/resources/MyConfig:/src/main/resources/MyConfig
+    networks:
+      - vulntrack-net
+
+  discoveryservice:
+    build: ./DiscoveryService
+    container_name: discoveryservice
+    ports:
+      - "8761:8761"
+    depends_on: [configservice]          # demarre apres le Config Server
+    restart: on-failure                  # relance si la config n'etait pas encore disponible
+    networks:
+      - vulntrack-net
+
+  # ------------------------- Micro-services metiers -------------------------
+
+  actifservice:
+    build: ./ActifService
+    container_name: actifservice
+    ports:
+      - "8081:8081"
+    depends_on: [configservice, discoveryservice, mysqldb]
+    restart: on-failure                  # relance tant que Config Server / MySQL ne sont pas prets
+    networks:
+      - vulntrack-net
+
+  vulnerabiliteservice:
+    build: ./VulnerabiliteService
+    container_name: vulnerabiliteservice
+    ports:
+      - "8082:8082"
+    depends_on: [configservice, discoveryservice, mongodb]
+    restart: on-failure
+    networks:
+      - vulntrack-net
+
+  # ------------------------- Point d'entree unique -------------------------
+
+  proxyservice:
+    build: ./ProxyService
+    container_name: proxyservice
+    ports:
+      - "8083:8083"
+    depends_on: [configservice, discoveryservice]
+    restart: on-failure
+    networks:
+      - vulntrack-net
+
+# Equivalent TP5 : docker network create vulntrack-net (reseau de type bridge)
+networks:
+  vulntrack-net:
+    driver: bridge

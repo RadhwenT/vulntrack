@@ -1,0 +1,15 @@
+# Maven / build
+target/
+
+# Eclipse / STS
+.classpath
+.project
+.settings/
+.metadata/
+
+# Raccourcis locaux de demonstration (Windows)
+Pages/
+
+# Divers
+*.log
+.DS_Store
