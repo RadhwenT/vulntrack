@@ -4,6 +4,8 @@ Application en **architecture micro-services** (Spring Boot 4, Spring Cloud) : u
 
 Projet réalisé dans le cadre du module **Développement des applications réparties** – IIT (Institut International de Technologie), 3e année Licence Génie Logiciel et Systèmes d'Information.
 
+[![CI](https://github.com/RadhwenT/vulntrack/actions/workflows/ci.yml/badge.svg)](https://github.com/RadhwenT/vulntrack/actions/workflows/ci.yml) ![Java](https://img.shields.io/badge/Java-25-orange) ![Spring Boot](https://img.shields.io/badge/Spring_Boot-4-6DB33F) ![Spring Cloud](https://img.shields.io/badge/Spring_Cloud-microservices-6DB33F) ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED)
+
 - **2 micro-services métiers** en relation **1 à n** (un actif → plusieurs vulnérabilités), chacun avec **sa propre base** : MySQL et MongoDB
 - **3 micro-services de configuration** : Config Server, Eureka, API Gateway
 - **Communication entre services** avec OpenFeign (5 scénarios)
@@ -72,13 +74,15 @@ flowchart LR
 
 ## Configuration centralisée (sous-module Git)
 
-Le Config Server lit sa configuration dans un **dépôt Git séparé**, [`vulntrack-config`](https://github.com/RadhwenT/vulntrack-config), intégré ici comme **sous-module** dans `ConfigService/src/main/resources/MyConfig`. Il faut donc cloner le projet avec ses sous-modules :
+Le Config Server lit sa configuration dans un **dépôt Git séparé**, [`vulntrack-config`](https://github.com/RadhwenT/vulntrack-config), intégré ici comme **sous-module** dans `ConfigService/src/main/resources/MyConfig`. Après le projet, il faut donc cloner la configuration à sa place :
 
 ```bash
-git clone --recurse-submodules https://github.com/RadhwenT/vulntrack.git
+git clone https://github.com/RadhwenT/vulntrack.git
+cd vulntrack
+git clone https://github.com/RadhwenT/vulntrack-config.git ConfigService/src/main/resources/MyConfig
 ```
 
-(Si le projet a déjà été cloné sans cette option : `git submodule update --init`.)
+(Avec `--recurse-submodules`, Git ne crée pas de vrai dossier `.git` dans `MyConfig`, et le Config Server ne trouve alors pas son dépôt une fois dans Docker.)
 
 Dans Docker, les services se joignent par le **nom de leur conteneur** (`mysqldb`, `mongodb`, `discoveryservice`, `configservice`) au lieu de `localhost`.
 
@@ -150,6 +154,6 @@ Chaque micro-service métier suit la même structure : `model/`, `repositories/`
 
 ## Auteur
 
-**Radhwen Trabelsi** – [GitHub](https://github.com/RadhwenT) · [LinkedIn](https://www.linkedin.com/in/radhwen-trabelsi)
+**Radhwen Trabelsi** – [Portfolio](https://radhwentrabelsi.github.io/fr/projets/vulntrack) · [GitHub](https://github.com/RadhwenT) · [LinkedIn](https://www.linkedin.com/in/radhwen-trabelsi)
 
 > Les identifiants présents dans la configuration (`root` / `root`) sont des valeurs de développement local.
