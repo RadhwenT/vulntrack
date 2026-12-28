@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  demarrage:
+    name: Compilation, démarrage des 8 conteneurs et vérification des API
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: maven
+
+      - name: Compiler les 5 services
+        run: |
+          for service in ConfigService DiscoveryService ProxyService ActifService VulnerabiliteService; do
+            echo "::group::$service"
+            mvn -B -q -f "$service/pom.xml" clean package -DskipTests
+            echo "::endgroup::"
+          done
+
+      - name: Démarrer l'application
+        run: docker compose up -d --build
+
+      - name: Vérifier les API à travers la Gateway
+        run: |
+          for route in actifservice/api/actifs vulnerabiliteservice/api/vulnerabilites; do
+            timeout 240 bash -c "until curl -sf http://localhost:8083/$route > /tmp/reponse.json; do sleep 3; done"
+            test "$(jq length /tmp/reponse.json)" -gt 0
+            echo "$route : OK, données de démonstration présentes"
+          done
+
+      - name: Journaux en cas d'échec
+        if: failure()
+        run: |
+          docker compose ps -a
+          docker compose logs --tail 60
