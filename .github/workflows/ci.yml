@@ -14,8 +14,10 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-        with:
-          submodules: recursive
+
+      # Même commande que dans le README : le Config Server a besoin d'un vrai dépôt Git.
+      - name: Récupérer la configuration centralisée
+        run: git clone https://github.com/RadhwenT/vulntrack-config.git ConfigService/src/main/resources/MyConfig
 
       - uses: actions/setup-java@v4
         with:
